@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum PropertyStatus {
+  AVAILABLE
+  UNDER_OFFER
+  SOLD
+}
+
+enum Furnishing {
+  UNFURNISHED
+  SEMI_FURNISHED
+  FULLY_FURNISHED
+}
+
+enum VisitStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+enum TicketStatus {
+  OPEN
+  RESOLVED
+}
+
+model User {
+  id           String          @id @default(cuid())
+  name         String
+  email        String          @unique
+  phone        String?
+  passwordHash String
+  role         Role            @default(USER)
+  createdAt    DateTime        @default(now())
+  visits       SiteVisit[]
+  saved        SavedProperty[]
+}
+
+model Property {
+  id             String         @id @default(cuid())
+  title          String
+  slug           String         @unique
+  description    String
+  price          Int
+  pricePerSqFt   Int
+  location       String
+  city           String
+  propertyType   String
+  bedrooms       Int
+  bathrooms      Int
+  areaSqFt       Int
+  carpetAreaSqFt Int
+  propertyAge    Int
+  floor          Int            @default(0)
+  facing         String
+  parking        Int            @default(1)
+  reraId         String?
+  badge          String?
+  floorPlan      String?
+  furnishing     Furnishing
+  status         PropertyStatus @default(AVAILABLE)
+  images         String[]
+  features       String[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  visits         SiteVisit[]
+  savedBy        SavedProperty[]
+
+  @@index([city, status])
+}
+
+model SiteVisit {
+  id           String      @id @default(cuid())
+  visitorName  String
+  mobileNumber String
+  email        String
+  visitDate    DateTime
+  notes        String?
+  status       VisitStatus @default(PENDING)
+  propertyId   String
+  property     Property    @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  userId       String?
+  user         User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt    DateTime    @default(now())
+}
+
+model SavedProperty {
+  userId     String
+  propertyId String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@id([userId, propertyId])
+}
+
+model VisitorLog {
+  id          String   @id @default(cuid())
+  sessionHash String
+  path        String
+  visitedAt   DateTime @default(now())
+
+  @@index([visitedAt])
+}
+
+model SupportTicket {
+  id        String       @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  status    TicketStatus @default(OPEN)
+  createdAt DateTime     @default(now())
+}

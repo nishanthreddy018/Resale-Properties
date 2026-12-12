@@ -1,0 +1,38 @@
+{
+  "name": "resale-properties",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "seed": "prisma db seed",
+    "db:push": "prisma db push"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "next": "^15.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "next-auth": "5.0.0-beta.25",
+    "@prisma/client": "^6.0.0",
+    "bcryptjs": "^2.4.3",
+    "zod": "^3.23.8",
+    "react-hook-form": "^7.54.0",
+    "@hookform/resolvers": "^3.9.0",
+    "next-themes": "^0.4.4",
+    "framer-motion": "^11.15.0",
+    "lucide-react": "^0.468.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/bcryptjs": "^2.4.6",
+    "prisma": "^6.0.0",
+    "tsx": "^4.19.0",
+    "tailwindcss": "^4.0.0",
+    "@tailwindcss/postcss": "^4.0.0"
+  }
+}
