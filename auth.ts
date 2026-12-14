@@ -1,10 +1,28 @@
-import NextAuth from "next-auth"; import Credentials from "next-auth/providers/credentials";
-import bcrypt from "bcryptjs"; import { z } from "zod";
-import { prisma } from "@/lib/prisma"; import { limit } from "@/lib/rate-limit"; import authConfig from "./auth.config";
-export const { handlers, auth, signIn, signOut } = NextAuth({ ...authConfig, providers:[Credentials({
- async authorize(c){
-  const p=z.object({email:z.string().email(),password:z.string().min(8)}).safeParse(c); if(!p.success) return null;
-  const email=p.data.email.toLowerCase(); if(!limit("login:"+email,5)) return null;
-  const u=await prisma.user.findUnique({where:{email}});
-  if(!u||!(await bcrypt.compare(p.data.password,u.passwordHash))) return null;
-  return {id:u.id,name:u.name,email:u.email,role:u.role} as any }})]});
+import NextAuth from "next-auth";
+import authConfig from "./auth.config";
+import type { AppRole } from "./next-auth";
+
+function normalizeRole(value: unknown): AppRole {
+  return value === "ADMIN" ? "ADMIN" : "USER";
+}
+
+export const { handlers, auth, signIn, signOut } = NextAuth({
+  ...authConfig,
+  providers: [
+    // Add your login providers here if you had any previously
+  ],
+  callbacks: {
+    jwt({ token, user }) {
+      if (user) {
+        token.role = normalizeRole(user.role);
+      }
+      return token;
+    },
+    session({ session, token }) {
+      if (session.user) {
+        session.user.role = normalizeRole(token.role);
+      }
+      return session;
+    },
+  },
+});
