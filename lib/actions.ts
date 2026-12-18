@@ -1,4 +1,3 @@
-
 "use server";
 
 import { z } from "zod";
@@ -95,6 +94,7 @@ const propertySchema = z.object({
   propertyAge: z.coerce.number().int(),
   bedrooms: z.coerce.number().int().default(1),
   bathrooms: z.coerce.number().int().default(1),
+  furnishing: z.enum(["UNFURNISHED", "SEMI_FURNISHED", "FULLY_FURNISHED"]),
   facing: z.string().min(1).transform(clean),
   reraId: z.string().optional(),
   badge: z.string().optional(),
@@ -201,5 +201,3 @@ export async function toggleTicket(id: string) {
   });
   revalidatePath("/admin/dashboard");
 }
-'@
-Set-Content -Path "lib/actions.ts" -Value $code -Encoding utf8NoBOM
